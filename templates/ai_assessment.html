@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Nurse Assessment - Pydantic Structured</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .assessment-form {
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .question-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+        
+        .question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .response-options {
+            margin-top: 20px;
+        }
+        
+        .option-group {
+            margin-bottom: 15px;
+        }
+        
+        .radio-option, .checkbox-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .radio-option input, .checkbox-option input {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .scale-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .scale-input {
+            flex: 1;
+        }
+        
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e1e5e9;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .result-container {
+            background: #e8f5e8;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            border-left: 5px solid #28a745;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid #dc3545;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid #28a745;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 AI Nurse Assessment</h1>
+            <p>Pydantic-Structured Question Flow</p>
+        </div>
+        
+        <div class="content">
+            <!-- Assessment Setup Form -->
+            <div id="setup-form" class="assessment-form">
+                <h2>Start New Assessment</h2>
+                <div class="form-group">
+                    <label for="patient-id">Patient ID:</label>
+                    <input type="text" id="patient-id" placeholder="Enter patient ID" value="patient_123">
+                </div>
+                
+                <div class="form-group">
+                    <label for="assessment-type">Assessment Type:</label>
+                    <select id="assessment-type">
+                        <option value="general">General Assessment</option>
+                        <option value="cardiovascular">Cardiovascular</option>
+                        <option value="respiratory">Respiratory</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="pain_assessment">Pain Assessment</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="patient-data">Patient Data (JSON):</label>
+                    <textarea id="patient-data" rows="4" placeholder='{"age": 35, "gender": "female", "medications": ["Aspirin"]}'>{"age": 35, "gender": "female", "medications": ["Aspirin"]}</textarea>
+                </div>
+                
+                <button class="btn" onclick="startAssessment()">Start Assessment</button>
+            </div>
+            
+            <!-- Question Display -->
+            <div id="question-container" class="question-container hidden">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-text" id="progress-text"></div>
+                
+                <div id="question-content">
+                    <div class="question-meta">
+                        <span id="question-category"></span>
+                        <span id="question-type"></span>
+                    </div>
+                    <div class="question-text" id="question-text"></div>
+                    <div class="response-options" id="response-options"></div>
+                </div>
+                
+                <button class="btn" onclick="submitResponse()" id="submit-btn">Submit Response</button>
+            </div>
+            
+            <!-- Results Display -->
+            <div id="results-container" class="result-container hidden">
+                <h2>Assessment Results</h2>
+                <div id="results-content"></div>
+            </div>
+            
+            <!-- Messages -->
+            <div id="message-container"></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentSession = null;
+        let currentQuestion = null;
+        
+        async function startAssessment() {
+            const patientId = document.getElementById('patient-id').value;
+            const assessmentType = document.getElementById('assessment-type').value;
+            const patientData = JSON.parse(document.getElementById('patient-data').value || '{}');
+            
+            if (!patientId) {
+                showMessage('Please enter a patient ID', 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch('/api/ai-assessment/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        patient_id: patientId,
+                        assessment_type: assessmentType,
+                        patient_data: patientData
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentSession = data.data.session_id;
+                    showMessage('Assessment started successfully!', 'success');
+                    document.getElementById('setup-form').classList.add('hidden');
+                    document.getElementById('question-container').classList.remove('hidden');
+                    await loadCurrentQuestion();
+                } else {
+                    showMessage(data.message || 'Failed to start assessment', 'error');
+                }
+            } catch (error) {
+                showMessage('Error starting assessment: ' + error.message, 'error');
+            }
+            
+            hideLoading();
+        }
+        
+        async function loadCurrentQuestion() {
+            if (!currentSession) return;
+            
+            try {
+                const response = await fetch(`/api/ai-assessment/${currentSession}/question`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentQuestion = data.data.question;
+                    displayQuestion(currentQuestion, data.data.progress);
+                } else {
+                    showMessage(data.message || 'Failed to load question', 'error');
+                }
+            } catch (error) {
+                showMessage('Error loading question: ' + error.message, 'error');
+            }
+        }
+        
+        function displayQuestion(question, progress) {
+            document.getElementById('question-text').textContent = question.question;
+            document.getElementById('question-category').textContent = `Category: ${question.category}`;
+            document.getElementById('question-type').textContent = `Type: ${question.question_type}`;
+            
+            // Update progress
+            const progressPercent = (progress.current / progress.total) * 100;
+            document.getElementById('progress-fill').style.width = progressPercent + '%';
+            document.getElementById('progress-text').textContent = `Question ${progress.current} of ${progress.total}`;
+            
+            // Display response options based on response type
+            const responseOptions = document.getElementById('response-options');
+            responseOptions.innerHTML = '';
+            
+            switch (question.response_type) {
+                case 'text':
+                    responseOptions.innerHTML = `
+                        <div class="form-group">
+                            <textarea id="response-input" placeholder="Enter your response..." rows="3"></textarea>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'yes_no':
+                    responseOptions.innerHTML = `
+                        <div class="option-group">
+                            <div class="radio-option">
+                                <input type="radio" name="response" value="yes" id="yes">
+                                <label for="yes">Yes</label>
+                            </div>
+                            <div class="radio-option">
+                                <input type="radio" name="response" value="no" id="no">
+                                <label for="no">No</label>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'multiple_choice':
+                    if (question.options) {
+                        let optionsHtml = '<div class="option-group">';
+                        question.options.forEach((option, index) => {
+                            optionsHtml += `
+                                <div class="radio-option">
+                                    <input type="radio" name="response" value="${option}" id="option${index}">
+                                    <label for="option${index}">${option}</label>
+                                </div>
+                            `;
+                        });
+                        optionsHtml += '</div>';
+                        responseOptions.innerHTML = optionsHtml;
+                    }
+                    break;
+                    
+                case 'scale':
+                    responseOptions.innerHTML = `
+                        <div class="scale-container">
+                            <label>${question.scale_min || 1}</label>
+                            <input type="range" id="response-input" min="${question.scale_min || 1}" max="${question.scale_max || 10}" value="${question.scale_min || 1}" class="scale-input">
+                            <label>${question.scale_max || 10}</label>
+                        </div>
+                        <div class="scale-labels">
+                            ${question.scale_labels ? Object.entries(question.scale_labels).map(([key, label]) => `<span>${key}: ${label}</span>`).join('') : ''}
+                        </div>
+                    `;
+                    break;
+                    
+                case 'numeric':
+                    responseOptions.innerHTML = `
+                        <div class="form-group">
+                            <input type="number" id="response-input" placeholder="Enter numeric value">
+                        </div>
+                    `;
+                    break;
+            }
+        }
+        
+        async function submitResponse() {
+            if (!currentSession || !currentQuestion) return;
+            
+            const responseValue = getResponseValue();
+            if (responseValue === null) {
+                showMessage('Please provide a response', 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                const response = await fetch(`/api/ai-assessment/${currentSession}/respond`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        question_id: currentQuestion.id,
+                        response: responseValue,
+                        response_type: currentQuestion.response_type
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.data.is_completed) {
+                        await completeAssessment();
+                    } else {
+                        currentQuestion = data.data.next_question;
+                        displayQuestion(currentQuestion, data.data.session_status);
+                        showMessage('Response submitted successfully!', 'success');
+                    }
+                } else {
+                    showMessage(data.message || 'Failed to submit response', 'error');
+                }
+            } catch (error) {
+                showMessage('Error submitting response: ' + error.message, 'error');
+            }
+            
+            hideLoading();
+        }
+        
+        function getResponseValue() {
+            const responseInput = document.getElementById('response-input');
+            const radioButtons = document.querySelectorAll('input[name="response"]:checked');
+            
+            if (responseInput) {
+                return responseInput.value;
+            } else if (radioButtons.length > 0) {
+                return radioButtons[0].value;
+            }
+            
+            return null;
+        }
+        
+        async function completeAssessment() {
+            if (!currentSession) return;
+            
+            try {
+                const response = await fetch(`/api/ai-assessment/${currentSession}/complete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        patient_data: JSON.parse(document.getElementById('patient-data').value || '{}')
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data.data.assessment_result);
+                    document.getElementById('question-container').classList.add('hidden');
+                    document.getElementById('results-container').classList.remove('hidden');
+                } else {
+                    showMessage(data.message || 'Failed to complete assessment', 'error');
+                }
+            } catch (error) {
+                showMessage('Error completing assessment: ' + error.message, 'error');
+            }
+        }
+        
+        function displayResults(result) {
+            const resultsContent = document.getElementById('results-content');
+            
+            resultsContent.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <h3>Assessment Summary</h3>
+                    <p><strong>Risk Level:</strong> <span style="color: ${getRiskColor(result.risk_level)}">${result.risk_level.toUpperCase()}</span></p>
+                    <p><strong>Urgency Level:</strong> <span style="color: ${getUrgencyColor(result.urgency_level)}">${result.urgency_level.toUpperCase()}</span></p>
+                    <p><strong>Confidence Score:</strong> ${(result.confidence_score * 100).toFixed(1)}%</p>
+                    <p><strong>Follow-up Required:</strong> ${result.follow_up_required ? 'Yes' : 'No'}</p>
+                    ${result.follow_up_timeline ? `<p><strong>Follow-up Timeline:</strong> ${result.follow_up_timeline}</p>` : ''}
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3>Key Findings</h3>
+                    <ul>
+                        ${result.key_findings.map(finding => `<li>${finding}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3>Recommendations</h3>
+                    <ul>
+                        ${result.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+        
+        function getRiskColor(risk) {
+            const colors = {
+                'low': '#28a745',
+                'medium': '#ffc107',
+                'high': '#fd7e14',
+                'critical': '#dc3545'
+            };
+            return colors[risk] || '#6c757d';
+        }
+        
+        function getUrgencyColor(urgency) {
+            const colors = {
+                'routine': '#28a745',
+                'urgent': '#fd7e14',
+                'emergency': '#dc3545'
+            };
+            return colors[urgency] || '#6c757d';
+        }
+        
+        function showMessage(message, type) {
+            const container = document.getElementById('message-container');
+            container.innerHTML = `<div class="${type}-message">${message}</div>`;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+        
+        function showLoading() {
+            const container = document.getElementById('message-container');
+            container.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Processing...</p>
+                </div>
+            `;
+        }
+        
+        function hideLoading() {
+            const container = document.getElementById('message-container');
+            container.innerHTML = '';
+        }
+    </script>
+</body>
+</html> 
